@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sticky Notes</title>
+  <style>
+
+body{
+  font-family:Arial;
+  padding:20px;
+  color: black;
+}
+
+#notes{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.note{
+  width:200px;
+  height:200px;
+  background:#fff59d;
+  padding:10px;
+  position:relative;
+}
+
+textarea{
+  width:100%;
+  height:150px;
+  border:none;
+  background:transparent;
+  resize:none;
+}
+
+.delete{
+  position:absolute;
+  top:5px;
+  right:5px;
+  cursor:pointer;
+}
+
+button{
+  margin-bottom:20px;
+}
+
+body{
+    background-image: url("https://blog.lulu.com/content/images/2024/12/021120_NoteTaking-Blog.png");
+    background-size: cover;
+}
+
+  </style>
+</head>
+<body>
+
+<h2>Sticky Notes</h2>
+<button id="addNote">Add Note</button>
+
+<div id="notes"></div>
+
+<script>
+
+const notesContainer = document.getElementById("notes")
+const addBtn = document.getElementById("addNote")
+
+let notes = JSON.parse(localStorage.getItem("notes")) || []
+
+function saveNotes(){
+  localStorage.setItem("notes", JSON.stringify(notes))
+}
+
+function renderNotes(){
+  notesContainer.innerHTML=""
+
+  notes.forEach((note,index)=>{
+
+    const div=document.createElement("div")
+    div.className="note"
+
+    const textarea=document.createElement("textarea")
+    textarea.value=note
+
+    textarea.addEventListener("input",()=>{
+      notes[index]=textarea.value
+      saveNotes()
+    })
+
+    const del=document.createElement("span")
+    del.textContent="❌"
+    del.className="delete"
+
+    del.onclick=()=>{
+      notes.splice(index,1)
+      saveNotes()
+      renderNotes()
+    }
+
+    div.appendChild(textarea)
+    div.appendChild(del)
+
+    notesContainer.appendChild(div)
+
+  })
+}
+
+addBtn.onclick=()=>{
+  notes.push("")
+  saveNotes()
+  renderNotes()
+}
+
+renderNotes()
+
+</script>
+
+</body>
+</html>
